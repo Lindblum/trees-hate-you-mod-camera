@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>TreesHateYouCamera</AssemblyName>
+    <Version>1.0.0</Version>
+    <RootNamespace>TreesHateYouCamera</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Override if the game lives elsewhere: dotnet build -p:GamePath="D:\Games\Trees Hate You" -->
+    <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Trees Hate You</GamePath>
+    <Managed>$(GamePath)\Trees Hate You_Data\Managed</Managed>
+    <!-- BepInEx to build against. Override if it isn't installed in the game: dotnet build -p:BepInExDir="..." -->
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(GamePath)\BepInEx</BepInExDir>
+    <!-- The BepInEx build this mod is made and tested against; bundled into the -with-BepInEx ZIP. -->
+    <BepInExVersion>5.4.23.6</BepInExVersion>
+    <BepInExUrl>https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip</BepInExUrl>
+    <BepInExSha256>6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755</BepInExSha256>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepInExDir)\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExDir)\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><HintPath>$(Managed)\Unity.InputSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(Managed)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Managed)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Cinemachine"><HintPath>$(Managed)\Unity.Cinemachine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime"><HintPath>$(Managed)\Unity.RenderPipelines.Universal.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.RenderPipelines.Core.Runtime"><HintPath>$(Managed)\Unity.RenderPipelines.Core.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(Managed)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(Managed)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Managed)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(Managed)\UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Copy the built plugin into the game, where the ZIPs put it. Skipped when the game has no BepInEx, or with -p:Deploy=false. -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(GamePath)\BepInEx\core') and '$(Deploy)' != 'false'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GamePath)\BepInEx\plugins\$(AssemblyName)" />
+  </Target>
+
+  <!-- Release builds also make the two ZIPs in dist\. Both extract into the game folder.
+       <Name>-<version>-with-BepInEx.zip: BepInEx (pinned official build, hash-checked) + packaging\ + the plugin.
+       <Name>-<version>.zip:              the plugin only, for players who already have BepInEx or are updating. -->
+  <Target Name="PackageRelease" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <PkgRoot>$(BaseIntermediateOutputPath)package\</PkgRoot>
+      <BepInExCache>$(BaseIntermediateOutputPath)bepinex\</BepInExCache>
+      <BepInExZip>$(BepInExCache)$([System.IO.Path]::GetFileName('$(BepInExUrl)'))</BepInExZip>
+      <DistDir>$(MSBuildProjectDirectory)\dist\</DistDir>
+      <PluginDir>BepInEx\plugins\$(AssemblyName)\</PluginDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackagingFile Include="packaging\**\*" />
+    </ItemGroup>
+    <DownloadFile Condition="!Exists('$(BepInExZip)')" SourceUrl="$(BepInExUrl)" DestinationFolder="$(BepInExCache)" />
+    <VerifyFileHash File="$(BepInExZip)" Algorithm="SHA256" Hash="$(BepInExSha256)" />
+    <RemoveDir Directories="$(PkgRoot)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PkgRoot)mod\$(PluginDir)" />
+    <Unzip SourceFiles="$(BepInExZip)" DestinationFolder="$(PkgRoot)full\" />
+    <Copy SourceFiles="@(PackagingFile)" DestinationFiles="@(PackagingFile->'$(PkgRoot)full\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PkgRoot)full\$(PluginDir)" />
+    <MakeDir Directories="$(DistDir)" />
+    <ZipDirectory SourceDirectory="$(PkgRoot)mod\" DestinationFile="$(DistDir)$(AssemblyName)-$(Version).zip" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(PkgRoot)full\" DestinationFile="$(DistDir)$(AssemblyName)-$(Version)-with-BepInEx.zip" Overwrite="true" />
+  </Target>
+
+</Project>
