@@ -2,6 +2,8 @@
 
 A BepInEx 5 mod for *Trees Hate You* that adds player-controlled camera modes and half side-by-side stereo 3D. Works alongside [Trees Hate You Cheats](https://github.com/Lindblum/trees-hate-you-mod-cheats).
 
+![3rd-person camera](docs/screenshot.jpg)
+
 ## Features
 
 - **Camera modes:** tap **R3** (or **F5**) to cycle **Auto → 3rd Person → 1st Person**.
