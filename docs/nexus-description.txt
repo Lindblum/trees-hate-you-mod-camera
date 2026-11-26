@@ -1,0 +1,32 @@
+[size=4][b]Description[/b][/size]
+[color=#D4D4D8]Mod for Trees Hate You. Adds 3rd and 1st person camera modes and half side-by-side stereo 3D. Works alongside Trees Hate You Cheats.[/color]
+
+[size=4][b]Features[/b][/size]
+[color=#D4D4D8][list]
+[*][b]Camera modes:[/b] tap [b]R3[/b] (or [b]F5[/b]) to cycle [b]Auto > 3rd Person > 1st Person[/b].
+[*][b]Auto:[/b] the game's own camera.
+[*][b]3rd Person:[/b] orbit the player with the right stick (or hold the right mouse button). The camera pulls in front of walls.
+[*][b]1st Person:[/b] look from the player's eyes. The body faces where you look, so chops and interactions hit what you see. Held axes stay visible.
+[*]Movement follows the camera. Switching modes blends smoothly, and close-ups and cutscenes still use the game's camera.
+[*][b]3D (half SBS):[/b] toggle in [b]Settings > Visuals > 3D[/b] or with [b]F8[/b]. The HUD and menus appear in both eyes.
+[/list][/color]
+
+[size=4][b]Requirements[/b][/size]
+[color=#D4D4D8][url=https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6]BepInEx 5.4.23.6 x64[/url]. It's included in the [b]with-BepInEx[/b] download, so you don't need to get it separately.[/color]
+
+[size=4][b]Installation[/b][/size]
+[color=#D4D4D8][list=1]
+[*]Download the [b]with-BepInEx[/b] file. If you already have BepInEx 5 (for example from Trees Hate You Cheats), download the mod-only file instead.
+[*]Extract it into the game folder, the one with [b]Trees Hate You.exe[/b]. On Steam: right-click the game > [b]Manage[/b] > [b]Browse local files[/b].
+[*]Start the game and tap [b]R3[/b] (or [b]F5[/b]).
+[/list]
+To update, extract the new mod-only file over the old one. Your settings are kept.[/color]
+
+[size=4][b]Settings[/b][/size]
+[color=#D4D4D8]Settings are in [b]BepInEx\config\local.treeshateyou.cameramodes.cfg[/b] and apply while the game runs. They cover look speed, mouse sensitivity, invert Y, camera distance and field of view, blend times, depth of field, and 3D depth and convergence.[/color]
+
+[size=4][b]Uninstall[/b][/size]
+[color=#D4D4D8]Delete [b]BepInEx\plugins\TreesHateYouCamera[/b]. To remove BepInEx too, delete [b]winhttp.dll[/b], [b]doorstop_config.ini[/b], [b].doorstop_version[/b], [b]changelog.txt[/b] and the [b]BepInEx[/b] folder, but only if no other BepInEx mod is installed.[/color]
+
+[size=4][b]Source[/b][/size]
+[color=#D4D4D8][url=https://github.com/Lindblum/trees-hate-you-mod-camera]github.com/Lindblum/trees-hate-you-mod-camera[/url][/color]
